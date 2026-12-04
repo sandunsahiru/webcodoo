@@ -7,6 +7,7 @@ import { products as staticProducts } from "@/lib/products";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CartNavButton } from "@/components/CartNavButton";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { MobileMenu } from "@/components/MobileMenu";
 
 const WA_NUMBER = "94702947854";
 const WA_LINK = `https://wa.me/${WA_NUMBER}`;
@@ -218,6 +219,7 @@ export default function Home() {
           <div className="flex items-center gap-2 sm:gap-3">
             <CartNavButton />
             <ThemeToggle />
+            <MobileMenu />
             <a
               href={WA_LINK}
               target="_blank"

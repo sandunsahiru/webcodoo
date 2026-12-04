@@ -11,6 +11,8 @@ export interface IConcern extends Document {
   productName: string
   boughtDate: Date
   paidAmount: number
+  ourCost?: number
+  saleId?: string
   whatsapp: string
   issue: string
   status: ConcernStatus
@@ -25,6 +27,8 @@ const ConcernSchema = new Schema<IConcern>(
     productName: { type: String, required: true, trim: true },
     boughtDate:  { type: Date,   required: true },
     paidAmount:  { type: Number, required: true, min: 0 },
+    ourCost:     { type: Number },
+    saleId:      { type: String },
     whatsapp:    { type: String, required: true, trim: true },
     issue:       { type: String, required: true, trim: true },
     status: {
