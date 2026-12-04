@@ -123,7 +123,7 @@ export default function ConcernsPage() {
   // ── Phase 3: select sale ─────────────────────────────────────────
   const selectSale = (sale: Sale) => {
     setSelectedSale(sale)
-    const name = [sale.productData?.name, sale.planLabel].filter(Boolean).join(' — ')
+    const name = [sale.productData?.name, sale.planLabel].filter(Boolean).join(' ')
     setForm({
       productName: name,
       boughtDate: toDateInput(sale.saleDate),
@@ -272,7 +272,7 @@ export default function ConcernsPage() {
           {lookupState === 'not_found' && (
             <div className="mt-3 flex items-center gap-2.5 rounded-xl px-4 py-2.5" style={{ background: 'rgba(234,179,8,0.08)', border: '1px solid rgba(234,179,8,0.2)' }}>
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="#eab308" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-              <p className="text-sm" style={{ color: '#eab308' }}>Number not found — you can still submit your concern manually.</p>
+              <p className="text-sm" style={{ color: '#eab308' }}>Number not found. You can still submit your concern manually.</p>
             </div>
           )}
         </div>
@@ -347,7 +347,7 @@ export default function ConcernsPage() {
             </div>
             <div className="space-y-2">
               {sales.map(sale => {
-                const name = [sale.productData?.name, sale.planLabel].filter(Boolean).join(' — ')
+                const name = [sale.productData?.name, sale.planLabel].filter(Boolean).join(' ')
                 return (
                   <button
                     key={sale._id}
@@ -436,7 +436,7 @@ export default function ConcernsPage() {
               {/* Issue */}
               <div>
                 <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Describe Your Issue <span style={{ color: '#ef4444' }}>*</span></label>
-                <textarea rows={5} placeholder="Please describe the issue in detail — what happened, when it started, any error messages you saw…"
+                <textarea rows={5} placeholder="Please describe the issue in detail: what happened, when it started, any error messages you saw..."
                   value={form.issue} onChange={e => setForm(f => ({ ...f, issue: e.target.value }))}
                   className={`${inputBase} resize-none`} style={iStyle}
                   onFocus={e => Object.assign(e.target.style, iFocus)} onBlur={e => Object.assign(e.target.style, iBlur)} />
@@ -460,7 +460,7 @@ export default function ConcernsPage() {
         )}
 
         <p className="text-center text-xs mt-6" style={{ color: 'var(--text-muted)' }}>
-          Webcodoo — your concern will be reviewed within 24 hours.
+          Webcodoo. Your concern will be reviewed within 24 hours.
         </p>
       </div>
     </div>
