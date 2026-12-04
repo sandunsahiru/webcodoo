@@ -4,7 +4,19 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 
+function normalizePhone(raw: string): string {
+  const d = raw.trim().replace(/\D/g, '')
+  if (raw.trim().startsWith('+')) return raw.trim().replace(/[^\d+]/g, '')
+  if (d.startsWith('94') && d.length === 11) return `+${d}`
+  if (d.startsWith('0') && d.length === 10) return `+94${d.slice(1)}`
+  if (d.length === 9) return `+94${d}`
+  return d ? `+${d}` : raw.trim()
+}
+
 export default function ConcernsPage() {
+  const [phone, setPhone] = useState('')
+  const [lookupState, setLookupState] = useState<'idle' | 'loading' | 'found' | 'not_found'>('idle')
+  const [customerName, setCustomerName] = useState('')
   const [form, setForm] = useState({
     productName: '',
     boughtDate: '',
@@ -15,6 +27,27 @@ export default function ConcernsPage() {
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+
+  const handlePhoneLookup = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!phone.trim()) return
+    setLookupState('loading')
+    try {
+      const normalized = normalizePhone(phone)
+      const res = await fetch(`/api/customers/lookup?phone=${encodeURIComponent(normalized)}`)
+      const data = await res.json()
+      if (data.found && data.name) {
+        setCustomerName(data.name)
+        setLookupState('found')
+      } else {
+        setLookupState('not_found')
+      }
+      setForm(f => ({ ...f, whatsapp: normalizePhone(phone) }))
+    } catch {
+      setLookupState('not_found')
+      setForm(f => ({ ...f, whatsapp: normalizePhone(phone) }))
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,6 +74,8 @@ export default function ConcernsPage() {
       setLoading(false)
     }
   }
+
+  const showForm = lookupState === 'found' || lookupState === 'not_found'
 
   if (submitted) {
     return (
@@ -91,7 +126,64 @@ export default function ConcernsPage() {
           </p>
         </div>
 
+        {/* Step 1: Phone Lookup */}
+        <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 mb-4">
+          <p className="text-sm font-medium text-zinc-300 mb-3">Step 1 — Verify your mobile number</p>
+          <form onSubmit={handlePhoneLookup} className="flex gap-2">
+            <input
+              type="tel"
+              placeholder="e.g. 077 123 4567 or +94771234567"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              disabled={lookupState === 'found' || lookupState === 'not_found'}
+              className="flex-1 bg-zinc-800/50 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition disabled:opacity-60"
+            />
+            {lookupState === 'idle' || lookupState === 'loading' ? (
+              <button
+                type="submit"
+                disabled={lookupState === 'loading' || !phone.trim()}
+                className="px-5 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition text-sm flex items-center gap-2"
+              >
+                {lookupState === 'loading' ? (
+                  <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                ) : 'Check'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => { setLookupState('idle'); setPhone(''); setCustomerName(''); setForm(f => ({ ...f, whatsapp: '' })) }}
+                className="px-4 py-3 bg-zinc-700 hover:bg-zinc-600 text-zinc-300 font-semibold rounded-xl transition text-sm"
+              >
+                Reset
+              </button>
+            )}
+          </form>
+
+          {lookupState === 'found' && (
+            <div className="mt-3 flex items-center gap-2.5 bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-2.5">
+              <svg className="w-4 h-4 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <p className="text-green-400 text-sm">Customer found: <span className="font-semibold">{customerName}</span></p>
+            </div>
+          )}
+          {lookupState === 'not_found' && (
+            <div className="mt-3 flex items-center gap-2.5 bg-yellow-500/10 border border-yellow-500/20 rounded-xl px-4 py-2.5">
+              <svg className="w-4 h-4 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              <p className="text-yellow-400 text-sm">Number not in our system — you can still submit your concern.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Step 2: Concern Form */}
+        {showForm && (
         <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6">
+          <p className="text-sm font-medium text-zinc-300 mb-4">Step 2 — Describe your concern</p>
           <form onSubmit={handleSubmit} className="space-y-5">
 
             {/* Product Name */}
@@ -201,6 +293,7 @@ export default function ConcernsPage() {
             </button>
           </form>
         </div>
+        )}
 
         <p className="text-center text-zinc-700 text-xs mt-6">
           Webcodoo — your concern will be reviewed within 24 hours.
