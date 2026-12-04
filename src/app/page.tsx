@@ -206,6 +206,13 @@ export default function Home() {
             >
               My Account
             </Link>
+            <Link
+              href="/concerns"
+              className="px-4 py-2 rounded-xl text-sm font-medium transition-colors hover:bg-red-50 dark:hover:bg-red-950/40"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              Report Issue
+            </Link>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -649,6 +656,10 @@ export default function Home() {
           <a href={WA_LINK} className="hover:text-violet-600 transition-colors">
             +94 702 947 854
           </a>
+          {" · "}
+          <Link href="/concerns" className="hover:text-red-500 transition-colors">
+            Report Issue
+          </Link>
         </p>
       </footer>
     </div>
