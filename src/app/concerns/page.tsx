@@ -211,7 +211,7 @@ export default function ConcernsPage() {
 
       <div className="relative z-10 max-w-lg mx-auto">
         {/* Header */}
-        <div className="text-center mb-8">
+        <div className="flex flex-col items-center text-center mb-8">
           <Link href="/" className="inline-block mb-6">
             <Image src="/logo.png" alt="Webcodoo" width={140} height={48} className="h-12 w-auto object-contain" priority />
           </Link>
