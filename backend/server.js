@@ -26,23 +26,13 @@ const OrderSchema = new mongoose.Schema(
 const Order = mongoose.models.Order || mongoose.model("Order", OrderSchema);
 
 // ── Telegram Bot ─────────────────────────────────────────────────────────────
-const bot = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, { polling: false });
-
-// Register your chat ID by messaging the bot and calling GET /setup-telegram
-let ownerChatId = process.env.TELEGRAM_CHAT_ID || "";
+const ownerChatId = process.env.TELEGRAM_CHAT_ID || "";
+const bot = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, { polling: !!ownerChatId });
 
 bot.on("message", (msg) => {
-  // Auto-save first message from any user as owner chat ID (one-time setup)
-  if (!ownerChatId) {
-    ownerChatId = String(msg.chat.id);
-    console.log("Owner chat ID saved:", ownerChatId);
-  }
-});
-
-// Start polling so bot can receive messages for setup
-const botPolling = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, { polling: true });
-botPolling.on("message", (msg) => {
-  if (!ownerChatId) ownerChatId = String(msg.chat.id);
+  // Ignore all messages not from the owner — block spam bots
+  if (ownerChatId && String(msg.chat.id) !== ownerChatId) return;
+  console.log("Message from owner:", msg.text);
 });
 
 // ── Routes ────────────────────────────────────────────────────────────────────
